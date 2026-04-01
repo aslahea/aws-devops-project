@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Cloud-Integrated App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        h1 { margin: 0; font-size: 2.5rem; font-weight: 700; }
+        p.subtitle { margin-top: 0.5rem; opacity: 0.9; font-size: 1.1rem; }
+
+        .container {
+            max-width: 900px;
+            width: 95%;
+            margin: 2rem auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+        }
+
+        .visitor-count {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        form { display: flex; flex-direction: column; gap: 1rem; }
+        
+        input[type="text"] {
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-family: inherit;
+        }
+
+        button {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            color: white;
+        }
+
+        .btn-sqs { background-color: var(--primary); }
+        .btn-sqs:hover { background-color: var(--primary-hover); }
+        .btn-sns { background-color: var(--danger); }
+        .btn-sns:hover { background-color: #dc2626; }
+
+        .status-msg {
+            background-color: #ecfdf5;
+            color: #065f46;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+            text-align: center;
+            border: 1px solid #10b981;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>AWS Cloud Dashboard</h1>
+        <p class="subtitle">Multi-Service Integrated Application</p>
+    </header>
+
+    <div class="container">
+        {% if request.args.get('status') %}
+        <div class="status-msg">
+            {{ request.args.get('status') }}
+        </div>
+        {% endif %}
+
+        <!-- DynamoDB Section -->
+        <div class="card">
+            <h2>📊 Visitor Stats (DynamoDB)</h2>
+            <p>Total real-time visitors logged in AWS DynamoDB:</p>
+            <div class="visitor-count">{{ visitor_count }}</div>
+            <p style="color: var(--text-muted); font-size: 0.8rem;">Every time you refresh, a counter updates in AWS.</p>
+        </div>
+
+        <!-- SQS Section -->
+        <div class="card">
+            <h2>📨 Task Queue (SQS)</h2>
+            <form action="/send-task" method="POST">
+                <input type="text" name="task_message" placeholder="Enter a task to queue..." required>
+                <button type="submit" class="btn-sqs">Send to SQS Queue</button>
+            </form>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 1rem;">Simulates a decoupled background process.</p>
+        </div>
+
+        <!-- SNS Section -->
+        <div class="card">
+            <h2>🚨 Security Alert (SNS)</h2>
+            <p>Trigger a critical notification to AWS SNS Topic administrators.</p>
+            <form action="/trigger-alert" method="POST">
+                <button type="submit" class="btn-sns">Trigger SNS Alert</button>
+            </form>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 1rem;">Used for real-time monitoring alerts.</p>
+        </div>
+    </div>
+
+    <footer>
+        Built with Flask + AWS Boto3 | Region: {{ aws_region }}
+    </footer>
+</body>
+</html>
